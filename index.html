@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>9/C English Homework - Turkey Tour</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      overflow: hidden;
+      background: #000;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      color: white;
+    }
+
+    /* === Neon Arkaplan === */
+    #neon-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .neon-light {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      box-shadow: 0 0 20px #0ff, 0 0 40px #0ff, 0 0 80px #0ff;
+      animation: float 15s infinite ease-in-out;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(100px, -50px); }
+      50% { transform: translate(-80px, 100px); }
+      75% { transform: translate(60px, 50px); }
+    }
+
+    /* === Sahne === */
+    #scene {
+      width: 90%;
+      max-width: 800px;
+      height: 90vh;
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 0 30px rgba(0,255,255,0.5);
+      z-index: 10;
+      background: rgba(0,0,0,0.7);
+    }
+
+    #background {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      opacity: 0.8;
+    }
+
+    .character-container {
+      position: absolute;
+      bottom: 20px;
+      width: 160px;
+      height: 220px;
+      z-index: 30;
+      opacity: 0;
+      transition: left 1s ease, right 1s ease, opacity 0.5s;
+    }
+
+    /* === Göz Kırpma === */
+    .eye {
+      animation: blink 6s infinite;
+    }
+    @keyframes blink {
+      0%, 48%, 52%, 100% { ry: 8; }
+      50% { ry: 0.5; }
+    }
+
+    .character-body {
+      animation: idleSway 8s infinite ease-in-out;
+      transform-origin: bottom center;
+    }
+    @keyframes idleSway {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(-1deg); }
+    }
+
+    .wave-hand {
+      animation: waveHand 1.4s ease-in-out;
+      transform-origin: 20px 8px;
+    }
+    @keyframes waveHand {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(20deg); }
+      40% { transform: rotate(-15deg); }
+      60% { transform: rotate(15deg); }
+      80% { transform: rotate(-8deg); }
+    }
+
+    /* === Konuşma Balonları === */
+    .speech-bubble {
+      position: absolute;
+      max-width: 220px;
+      padding: 12px;
+      background: white;
+      border: 3px solid #333;
+      border-radius: 20px;
+      font-size: 16px;
+      text-align: center;
+      box-shadow: 3px 3px 8px rgba(0,0,0,0.3);
+      opacity: 0;
+      transition: opacity 0.3s;
+      z-index: 20;
+      color: black;
+    }
+    #bubble-tom { bottom: 180px; left: 20%; }
+    #bubble-lena { bottom: 180px; right: 20%; }
+
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -18px;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border: 3px solid #333;
+      transform: rotate(45deg);
+    }
+    #bubble-tom::after { left: 30px; }
+    #bubble-lena::after { right: 30px; }
+
+    /* === Start Butonu === */
+    #start-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      padding: 15px 30px;
+      font-size: 24px;
+      background: transparent;
+      color: #0ff;
+      border: 2px solid #0ff;
+      border-radius: 50px;
+      cursor: pointer;
+      z-index: 100;
+      text-shadow: 0 0 10px #0ff;
+      box-shadow: 0 0 20px rgba(0,255,255,0.7);
+    }
+    #start-btn:hover {
+      background: rgba(0,255,255,0.1);
+      box-shadow: 0 0 30px rgba(0,255,255,0.9);
+    }
+
+    /* === Yapımcılar Ekranı === */
+    #credits {
+      position: absolute;
+      width: 100%;
+      top: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      z-index: 200;
+      opacity: 0;
+      transition: opacity 1s;
+    }
+
+    #credits.active {
+      opacity: 1;
+    }
+
+    .credit-line {
+      font-size: 28px;
+      margin: 20px 0;
+      color: #0ff;
+      text-shadow: 0 0 10px #0ff, 0 0 20px #0ff;
+      font-family: 'Arial', sans-serif;
+      letter-spacing: 3px;
+    }
+
+    .title {
+      font-size: 40px;
+      margin: 40px 0 30px;
+      color: white;
+      text-shadow: 0 0 15px white;
+    }
+  </style>
+</head>
+<body>
+  <!-- Neon Arkaplan -->
+  <div id="neon-bg"></div>
+
+  <!-- Sahne -->
+  <div id="scene">
+    <div id="background"></div>
+
+    <div id="tom-container" class="character-container">
+      <svg viewBox="0 0 160 220" class="character-body">
+        <g class="head">
+          <path d="M40,50 Q80,20 120,50 L110,70 Q80,60 50,70 Z" fill="#5D4037"/>
+          <circle cx="80" cy="80" r="35" fill="#FFDBAC"/>
+          <ellipse class="eye" cx="65" cy="75" rx="6" ry="8" fill="#333"/>
+          <ellipse class="eye" cx="95" cy="75" rx="6" ry="8" fill="#333"/>
+          <path d="M70,100 Q80,110 90,100" stroke="#333" stroke-width="2" fill="none"/>
+        </g>
+        <rect x="60" y="120" width="40" height="60" rx="10" fill="#2196F3"/>
+        <g id="tom-arm">
+          <rect x="100" y="125" width="10" height="40" rx="5" fill="#FFDBAC"/>
+        </g>
+      </svg>
+    </div>
+
+    <div id="lena-container" class="character-container">
+      <svg viewBox="0 0 160 220" class="character-body">
+        <g class="head">
+          <path d="M30,40 Q80,10 130,40 L120,70 Q80,65 40,70 Z" fill="#8D6E63"/>
+          <circle cx="80" cy="80" r="35" fill="#FFDBAC"/>
+          <ellipse class="eye" cx="65" cy="75" rx="6" ry="8" fill="#333"/>
+          <ellipse class="eye" cx="95" cy="75" rx="6" ry="8" fill="#333"/>
+          <path d="M70,100 Q80,105 90,100" stroke="#333" stroke-width="2" fill="none"/>
+        </g>
+        <rect x="60" y="120" width="40" height="60" rx="10" fill="#E91E63"/>
+        <g id="lena-arm">
+          <rect x="50" y="125" width="10" height="40" rx="5" fill="#FFDBAC"/>
+        </g>
+      </svg>
+    </div>
+
+    <div id="bubble-tom" class="speech-bubble"></div>
+    <div id="bubble-lena" class="speech-bubble"></div>
+
+    <button id="start-btn">Start Turkey Tour!</button>
+  </div>
+
+  <!-- Yapımcılar Ekranı -->
+  <div id="credits">
+    <div class="title">9/C ENGLISH HOMEWORK</div>
+    <div class="credit-line">ÖMER</div>
+    <div class="credit-line">SAİD</div>
+    <div class="credit-line">SELAMİ</div>
+    <div class="credit-line">FURKAN</div>
+    <div class="credit-line">MUSTAFA</div>
+    <div class="credit-line">YEŞİL</div>
+    <div class="credit-line">KUZEY</div>
+    <div class="credit-line">EFE</div>
+    <div class="credit-line" style="margin-top: 60px; font-size:24px;">THANK YOU FOR WATCHING!</div>
+  </div>
+
+  <script>
+    // Neon ışıklar oluştur
+    const neonBg = document.getElementById('neon-bg');
+    for (let i = 0; i < 15; i++) {
+      const light = document.createElement('div');
+      light.className = 'neon-light';
+      light.style.top = Math.random() * 100 + '%';
+      light.style.left = Math.random() * 100 + '%';
+      light.style.animationDelay = (Math.random() * 15) + 's';
+      neonBg.appendChild(light);
+    }
+
+    // Diyalog verisi
+    const lines = [
+      { char: "tom", text: "Lena, I swear—Turkey is NOT what I expected! I thought it was just… kebabs and carpets!", bg: "https://www.themarmarahotels.com/hubfs/galata-tower-in-istanbul-beautiful-landmark-beyog-2025-01-09-18-31-25-utc-1.jpg" },
+      { char: "lena", text: "And now?", bg: "https://www.themarmarahotels.com/hubfs/galata-tower-in-istanbul-beautiful-landmark-beyog-2025-01-09-18-31-25-utc-1.jpg" },
+      { char: "tom", text: "Now? I’ve had coffee with a view of the Bosphorus, climbed a 14th-century tower, and an old man taught me to say 'teşekkür ederim!'", bg: "https://www.themarmarahotels.com/hubfs/galata-tower-in-istanbul-beautiful-landmark-beyog-2025-01-09-18-31-25-utc-1.jpg" },
+      { char: "lena", text: "That’s just Istanbul! Wait till you see Cappadocia!", bg: "https://www.gezilanya.com/images/tur/kapadokya-turu_1835256624.png" },
+      { char: "tom", text: "The place with the fairy chimneys and hot air balloons?", bg: "https://www.gezilanya.com/images/tur/kapadokya-turu_1835256624.png" },
+      { char: "lena", text: "Exactly! Sunrise over volcanic rocks… hundreds of balloons… it’s like another planet!", bg: "https://www.gezilanya.com/images/tur/kapadokya-turu_1835256624.png" },
+      { char: "tom", text: "Okay, but what about the food? Please tell me it’s more than just döner!", bg: "https://www.gezilanya.com/images/tur/kapadokya-turu_1835256624.png" },
+      { char: "lena", text: "Oh honey, Turkey is a food paradise! Börek, manti, baklava… and Turkish delight!", bg: "https://www.gezilanya.com/images/tur/kapadokya-turu_1835256624.png" },
+      { char: "tom", text: "And the tea? I’ve seen people drinking it everywhere!", bg: "https://www.themarmarahotels.com/hubfs/galata-tower-in-istanbul-beautiful-landmark-beyog-2025-01-09-18-31-25-utc-1.jpg" },
+      { char: "lena", text: "That’s Turkish çay! It’s not just a drink—it’s a ritual.", bg: "https://www.themarmarahotels.com/hubfs/galata-tower-in-istanbul-beautiful-landmark-beyog-2025-01-09-18-31-25-utc-1.jpg" },
+      { char: "tom", text: "Wow… so history, nature, food, and people—all in one country?", bg: "https://www.themarmarahotels.com/hubfs/galata-tower-in-istanbul-beautiful-landmark-beyog-2025-01-09-18-31-25-utc-1.jpg" },
+      { char: "lena", text: "Exactly! Where else can you pray in a 1,500-year-old cathedral AND eat the best breakfast of your life?", bg: "https://www.themarmarahotels.com/hubfs/galata-tower-in-istanbul-beautiful-landmark-beyog-2025-01-09-18-31-25-utc-1.jpg" },
+      { char: "tom", text: "I think I’m moving to Turkey.", bg: "https://www.gezilanya.com/images/tur/kapadokya-turu_1835256624.png" },
+      { char: "lena", text: "Pack your bags—but don’t forget an empty stomach!", bg: "https://www.gezilanya.com/images/tur/kapadokya-turu_1835256624.png" }
+    ];
+
+    const scene = document.getElementById("scene");
+    const bg = document.getElementById("background");
+    const tomContainer = document.getElementById("tom-container");
+    const lenaContainer = document.getElementById("lena-container");
+    const bubbleTom = document.getElementById("bubble-tom");
+    const bubbleLena = document.getElementById("bubble-lena");
+    const startBtn = document.getElementById("start-btn");
+    const credits = document.getElementById("credits");
+    const tomArm = document.querySelector("#tom-arm");
+    const lenaArm = document.querySelector("#lena-arm");
+
+    // Başlangıç: Karakterler görünmez
+    tomContainer.style.opacity = "0";
+    lenaContainer.style.opacity = "0";
+
+    function speakText(text, isMale) {
+      if (!('speechSynthesis' in window)) return Promise.resolve();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = 0.92;
+      utterance.pitch = isMale ? 0.8 : 1.1;
+      speechSynthesis.speak(utterance);
+      return new Promise(resolve => {
+        utterance.onend = () => setTimeout(resolve, 700);
+        utterance.onerror = resolve;
+      });
+    }
+
+    function hideBubbles() {
+      bubbleTom.style.opacity = "0";
+      bubbleLena.style.opacity = "0";
+    }
+
+    function showBubble(char, text) {
+      hideBubbles();
+      if (char === "tom") {
+        bubbleTom.textContent = text;
+        bubbleTom.style.opacity = "1";
+      } else {
+        bubbleLena.textContent = text;
+        bubbleLena.style.opacity = "1";
+      }
+    }
+
+    async function playLine(index) {
+      if (index >= lines.length) {
+        // Diyalog bitti → yapımcılar ekranı
+        scene.style.opacity = "0";
+        setTimeout(() => {
+          credits.classList.add("active");
+          // Yukarı kaydırma efekti
+          let pos = 100;
+          const scroll = setInterval(() => {
+            pos -= 0.3;
+            credits.style.top = pos + '%';
+            if (pos <= -60) clearInterval(scroll);
+          }, 30);
+        }, 1000);
+        return;
+      }
+
+      const line = lines[index];
+      bg.style.backgroundImage = `url(${line.bg})`;
+      showBubble(line.char, line.text);
+
+      // Karakterleri göster (ilk seferde)
+      if (index === 0) {
+        tomContainer.style.opacity = "1";
+        lenaContainer.style.opacity = "1";
+        tomContainer.style.left = "5%";
+        lenaContainer.style.right = "5%";
+      }
+
+      const lowerText = line.text.toLowerCase();
+      if (lowerText.includes("cappadocia")) {
+        lenaContainer.style.right = "35%";
+      } else if (lowerText.includes("galata") || lowerText.includes("bosphorus") || lowerText.includes("moving to turkey")) {
+        tomContainer.style.left = "35%";
+      } else {
+        tomContainer.style.left = "5%";
+        lenaContainer.style.right = "5%";
+      }
+
+      if (line.text.includes("moving to Turkey")) {
+        tomArm.classList.add("wave-hand");
+        setTimeout(() => tomArm.classList.remove("wave-hand"), 1500);
+      }
+      if (line.text.includes("Cappadocia")) {
+        lenaArm.classList.add("wave-hand");
+        setTimeout(() => lenaArm.classList.remove("wave-hand"), 1500);
+      }
+
+      const isMale = (line.char === "tom");
+      await speakText(line.text, isMale);
+      playLine(index + 1);
+    }
+
+    startBtn.addEventListener("click", () => {
+      startBtn.style.display = "none";
+      playLine(0);
+    });
+  </script>
+</body>
+</html>
+
